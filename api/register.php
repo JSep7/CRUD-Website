@@ -1,5 +1,9 @@
 <?php
 
+	header("Access-Control-Allow-Origin: http://cop4331-lamp.xyz");
+    header("Access-Control-Allow-Headers: Content-Type, Authorization");
+    header("Access-Control-Allow-Methods: POST, OPTIONS");
+
 	$conn = new mysqli("localhost", "group16", "welovegroup16", "COP4331_lamp_group_16"); 	
 
 	ini_set('display_errors', 1);
@@ -19,10 +23,11 @@
 	{
 		$stmt = $conn->prepare("INSERT INTO users (first_name,last_name,username,`password`) VALUES(?,?,?,?)");
 		$stmt->bind_param("ssss", $inData["first_name"], $inData["last_name"], $inData["username"], $inData["password"]);
-		if ($stmt->execute()) {
-            echo "User inserted successfully";
+        if ($stmt->execute()) {
+            $newUserId = $conn->insert_id;
+            returnWithInfo($inData["first_name"], $inData["last_name"], $newUserId);
         } else {
-            echo "Error: " . $stmt->error;
+            returnWithError($stmt->error);
         }
 
 		$stmt->close();
@@ -31,7 +36,7 @@
 	
 	function getRequestInfo()
 	{
-		return $_POST;
+		return json_decode(file_get_contents('php://input'), true);
     }
 
 	function sendResultInfoAsJson( $obj )
